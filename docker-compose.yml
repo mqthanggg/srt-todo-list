@@ -1,0 +1,27 @@
+services:
+  backend:
+    build:
+      context: .
+      target: backend-dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - sqlite-data:/app/prisma/data
+    environment:
+      - DATABASE_URL=file:/app/prisma/data/dev.db
+    # Port 3000 is internal only; not exposed to the host.
+
+  frontend:
+    build:
+      context: .
+      target: frontend-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  sqlite-data:
