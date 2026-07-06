@@ -1,10 +1,11 @@
 import { Request, Response } from 'express';
 import http2 from 'http2';
-import { ITodoService } from '../services/ITodoService';
+import { ITodoService } from '../services/interfaces/ITodoService';
 import { CreateTodoSchema, UpdateTodoSchema } from '../dto/TodoDto';
 
 const {
   HTTP_STATUS_OK,
+  HTTP_STATUS_NOT_MODIFIED,
   HTTP_STATUS_CREATED,
   HTTP_STATUS_BAD_REQUEST,
   HTTP_STATUS_NOT_FOUND,
@@ -17,8 +18,37 @@ export class TodoController {
   getAll = async (req: Request, res: Response): Promise<void> => {
     try {
       const status = req.query.status as string | undefined;
-      const todos = await this.todoService.getAllTodos(status);
-      res.status(HTTP_STATUS_OK).json(todos);
+      const offsetRaw = req.query.offset as string | undefined;
+      const limitRaw = req.query.limit as string | undefined;
+      const offset = offsetRaw !== undefined ? parseInt(offsetRaw, 10) : undefined;
+      const limit = limitRaw !== undefined ? parseInt(limitRaw, 10) : undefined;
+
+      if ((offsetRaw !== undefined && Number.isNaN(offset)) || (limitRaw !== undefined && Number.isNaN(limit))) {
+        res.status(HTTP_STATUS_BAD_REQUEST).json({ error: 'Invalid pagination query parameters' });
+        return;
+      }
+
+      const result = await this.todoService.getAllTodos(status, offset, limit);
+      res.setHeader('ETag', result.etag);
+      res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+
+      const ifNoneMatch = req.header('if-none-match');
+      if (result.fromCache && ifNoneMatch === result.etag) {
+        res.status(HTTP_STATUS_NOT_MODIFIED).end();
+        return;
+      }
+
+      if (offset !== undefined || limit !== undefined) {
+        res.status(HTTP_STATUS_OK).json({
+          items: result.items,
+          total: result.total,
+          offset: result.offset,
+          limit: result.limit,
+        });
+        return;
+      }
+
+      res.status(HTTP_STATUS_OK).json(result.items);
     } catch (error: any) {
       res.status(HTTP_STATUS_INTERNAL_SERVER_ERROR).json({ error: error.message });
     }

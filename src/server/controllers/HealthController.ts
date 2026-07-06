@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import http2 from 'http2';
-import { IHealthService } from '../services/IHealthService';
+import { IHealthService } from '../services/interfaces/IHealthService';
 
 const {
   HTTP_STATUS_OK,
@@ -11,9 +11,9 @@ export class HealthController {
   constructor(private healthService: IHealthService) {}
 
   checkHealth = async (_req: Request, res: Response): Promise<void> => {
-    const isDbConnected = await this.healthService.isHealthy();
+    const result = await this.healthService.checkHealth();
 
-    if (isDbConnected) {
+    if (result.database) {
       res.status(HTTP_STATUS_OK).json({ status: 'ok', database: 'connected' });
     } else {
       res.status(HTTP_STATUS_SERVICE_UNAVAILABLE).json({ status: 'error', database: 'disconnected' });

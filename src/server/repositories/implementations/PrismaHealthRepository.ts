@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import { IHealthRepository } from './IHealthRepository';
+import { IHealthRepository } from '../interfaces/IHealthRepository';
 
 export class PrismaHealthRepository implements IHealthRepository {
   constructor(private prisma: PrismaClient) {}
@@ -8,7 +8,7 @@ export class PrismaHealthRepository implements IHealthRepository {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
