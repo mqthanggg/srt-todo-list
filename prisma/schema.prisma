@@ -8,9 +8,25 @@ generator client {
   binaryTargets = ["native", "linux-musl"]
 }
 
+model TodoGroup {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  todos       Todo[]
+}
+
 model Todo {
-  id        Int      @id @default(autoincrement())
-  title     String
-  completed Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  completed   Boolean    @default(false)
+  manualStatus String?   // Optional user-selected status override
+  createdAt   DateTime   @default(now())
+  dueDate     DateTime?
+  completedAt DateTime?
+  startTime   String?    // HH:mm format, e.g. "09:00"
+  endTime     String?    // HH:mm format, e.g. "10:30"
+  groupId     Int?
+  group       TodoGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
 }

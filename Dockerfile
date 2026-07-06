@@ -9,7 +9,7 @@ COPY . .
 # Target: backend-dev
 FROM base AS backend-dev
 ENV PORT=3000
-CMD ["sh", "-c", "npx prisma generate && npx prisma db push && npm run dev:server"]
+CMD ["sh", "-c", "npx prisma generate && npx prisma db push && npm run prisma:seed && npm run dev:server"]
 
 # Target: frontend-dev
 FROM base AS frontend-dev

@@ -9,6 +9,12 @@ services:
       - sqlite-data:/app/prisma/data
     environment:
       - DATABASE_URL=file:/app/prisma/data/dev.db
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
     # Port 3000 is internal only; not exposed to the host.
 
   frontend:
@@ -21,7 +27,11 @@ services:
       - .:/app
       - /app/node_modules
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+
+
+      
 
 volumes:
   sqlite-data:
