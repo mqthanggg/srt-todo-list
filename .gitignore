@@ -5,8 +5,8 @@ node_modules/
 dist/
 
 # Databases
-prisma/data/*.db
-prisma/data/*.db-journal
+prisma/data/*
+prisma/migrations/*
 
 # Logs
 *.log
@@ -19,3 +19,8 @@ yarn-error.log*
 .vscode/
 .DS_Store
 Thumbs.db
+
+# lavish
+.lavish
+
+.agents/
