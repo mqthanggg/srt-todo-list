@@ -1,14 +1,14 @@
-import { Todo } from '../hooks/useTodos';
+import { Todo, TodoGroup, TodoUpdateInput } from '../types';
 import { TodoItem } from './TodoItem';
 
 interface TodoListProps {
   todos: Todo[];
-  onToggleTodo: (id: number, completed: boolean) => Promise<void>;
-  onSaveTodo: (id: number, title: string) => Promise<void>;
+  groups: TodoGroup[];
+  onSaveTodo: (id: number, payload: TodoUpdateInput) => Promise<void>;
   onDeleteTodo: (id: number) => Promise<void>;
 }
 
-export function TodoList({ todos, onToggleTodo, onSaveTodo, onDeleteTodo }: TodoListProps) {
+export function TodoList({ todos, groups, onSaveTodo, onDeleteTodo }: TodoListProps) {
   if (todos.length === 0) {
     return (
       <div className="empty-state">
@@ -27,7 +27,7 @@ export function TodoList({ todos, onToggleTodo, onSaveTodo, onDeleteTodo }: Todo
         <TodoItem
           key={todo.id}
           todo={todo}
-          onToggleTodo={onToggleTodo}
+          groups={groups}
           onSaveTodo={onSaveTodo}
           onDeleteTodo={onDeleteTodo}
         />
